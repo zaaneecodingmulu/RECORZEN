@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RECORZEN, perekam layar ringan untuk Windows</title>
+<meta name="description" content="Perekam layar ringan dengan encoding H.264 lewat GPU, mixer audio, jeda rekaman, dan installer sekitar 2,5 MB.">
+<style>
+:root{--blue:#2563eb;--blue2:#1d4ed8;--ink:#0f172a;--muted:#475569;--line:#dbe4f8;--glass:rgba(255,255,255,.66)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);line-height:1.65;background:#fff;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(40rem 30rem at 8% 6%,#bfd3ff 0,transparent 65%),
+ radial-gradient(36rem 28rem at 96% 18%,#ddd0ff 0,transparent 65%),
+ radial-gradient(46rem 32rem at 30% 92%,#c5f0fb 0,transparent 65%)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:var(--blue)}
+nav{position:sticky;top:0;z-index:5;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid #fff}
+nav .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em;margin-right:auto;color:var(--ink);text-decoration:none}
+.dot{width:28px;height:28px;border-radius:9px;background:var(--blue);display:grid;place-items:center}
+.dot::after{content:"";width:13px;height:13px;border-radius:50%;border:3px solid #fff}
+nav a.link{color:var(--muted);text-decoration:none;font-size:.95rem}
+nav a.link:hover{color:var(--blue)}
+.btn{display:inline-block;padding:13px 24px;border-radius:14px;font-weight:600;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.primary{background:var(--blue);color:#fff;box-shadow:0 10px 26px rgba(37,99,235,.32)}
+.primary:hover{background:var(--blue2)}
+.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--line)}
+header{text-align:center;padding:76px 0 30px}
+h1{font-size:clamp(2.1rem,6vw,3.7rem);line-height:1.1;letter-spacing:-.02em;max-width:820px;margin:0 auto}
+h1 em{font-style:normal;color:var(--blue)}
+.lead{max-width:620px;margin:20px auto 30px;color:var(--muted);font-size:1.13rem}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.small{margin-top:14px;font-size:.88rem;color:var(--muted)}
+.shot{margin:44px auto 0;padding:10px;border-radius:24px;background:var(--glass);border:1px solid #fff;box-shadow:0 30px 70px rgba(37,99,235,.18)}
+.shot img{display:block;width:100%;height:auto;border-radius:16px}
+section{padding:70px 0 0;scroll-margin-top:60px}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);text-align:center;letter-spacing:-.01em}
+.sub{text-align:center;color:var(--muted);max-width:600px;margin:10px auto 34px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--glass);border:1px solid #fff;border-radius:20px;padding:24px;box-shadow:0 8px 30px rgba(15,23,42,.06);transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(37,99,235,.14)}
+.card h3{font-size:1.07rem;margin-bottom:6px}
+.card p{color:var(--muted);font-size:.96rem}
+.stat{text-align:center}
+.stat b{display:block;font-size:2.4rem;color:var(--blue);line-height:1.2;margin-bottom:6px}
+.note{font-size:.84rem;color:var(--muted);text-align:center;margin-top:16px}
+.tablebox{overflow-x:auto;background:var(--glass);border:1px solid #fff;border-radius:20px;padding:8px 18px}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{padding:13px 10px;text-align:left;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{color:var(--blue);font-size:.9rem}
+details{background:var(--glass);border:1px solid #fff;border-radius:16px;padding:16px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin-top:8px}
+.cta{margin:80px 0 0;text-align:center;background:var(--blue);color:#fff;border-radius:28px;padding:52px 20px}
+.cta p{opacity:.9;margin:8px 0 24px}
+.cta .btn{background:#fff;color:var(--blue)}
+footer{text-align:center;padding:36px 0;color:var(--muted);font-size:.9rem}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.reveal.show{opacity:1;transform:none}
+@media(max-width:640px){nav a.link{display:none}header{padding-top:46px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#"><span class="dot"></span>RECORZEN</a>
+  <a class="link" href="#fitur">Fitur</a>
+  <a class="link" href="#performa">Performa</a>
+  <a class="link" href="#tanya">Tanya jawab</a>
+  <a class="link" href="https://github.com/zaaneecodingmulu/RECORZEN">GitHub</a>
+</div></nav>
+
+<main class="wrap">
+<header>
+  <h1>Rekam layar dengan <em>ringan</em>, hasilnya tetap jelas</h1>
+  <p class="lead">RECORZEN merekam layar, jendela, webcam, dan suara dalam satu aplikasi sederhana. Encoding videonya dikerjakan GPU.</p>
+  <div class="actions">
+    <a class="btn primary" data-unduh href="https://github.com/zaaneecodingmulu/RECORZEN/releases/latest/download/RECORZEN-Setup.exe">Unduh untuk Windows</a>
+    <a class="btn ghost" href="#fitur">Lihat fitur</a>
+  </div>
+  <p class="small">Windows 10 (1903 ke atas) dan Windows 11. Tidak perlu hak administrator.</p>
+  <p class="small" id="versi" hidden></p>
+  <div class="shot"><img src="screenshot.png" width="1280" height="760" alt="Tampilan RECORZEN: pratinjau, daftar sumber, mixer audio, dan tombol rekam"></div>
+</header>
+
+<section id="performa" class="reveal">
+  <h2>Dibuat agar hemat</h2>
+  <p class="sub">Di Windows, frame rekaman diolah di kartu grafis lewat Windows Graphics Capture, Direct3D 11, dan Media Foundation.</p>
+  <div class="grid">
+    <div class="card stat"><b>±2,5 MB</b><h3>Installer mungil</h3><p>Unduh cepat, tanpa paket encoder tambahan.</p></div>
+    <div class="card stat"><b>±70 MB</b><h3>RAM saat siaga</h3><p>Terukur di satu PC Windows pada versi awal. Angka di PC lain bisa berbeda.</p></div>
+    <div class="card stat"><b>±8 MB</b><h3>Per 30 detik video</h3><p>Perkiraan untuk 1080p, 30 FPS, kualitas Medium.</p></div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h3>RAM saat merekam</h3><p>Tidak ada proses FFmpeg terpisah di Windows, dan frame rekaman tidak perlu disalin ke RAM satu per satu. Hanya pratinjau kecil yang dibaca CPU.</p></div>
+    <div class="card"><h3>Beban CPU</h3><p>Encoder H.264 di AMD Radeon, NVIDIA, atau Intel dipakai bila tersedia, sehingga CPU tidak perlu mengerjakan kompresi video. Tanpa encoder GPU, Windows memakai encoder software.</p></div>
+    <div class="card"><h3>Ukuran berkas</h3><p>Bitrate variabel (VBR): 2 Mbps untuk 1080p30 secara bawaan. Layar yang diam bisa memakai lebih sedikit data.</p></div>
+  </div>
+</section>
+
+<section id="fitur" class="reveal">
+  <h2>Semua yang dibutuhkan untuk merekam</h2>
+  <p class="sub">Tata letak yang familiar: sumber di kiri, mixer di tengah, kontrol di kanan.</p>
+  <div class="grid">
+    <div class="card"><h3>Display dan Window Capture</h3><p>Rekam satu monitor penuh atau satu jendela saja, termasuk saat jendela itu tertutup jendela lain.</p></div>
+    <div class="card"><h3>Webcam sebagai overlay</h3><p>Tempel kamera di salah satu sudut dan atur ukurannya.</p></div>
+    <div class="card"><h3>Audio per aplikasi</h3><p>Ambil suara satu aplikasi saja (Windows 10 2004 ke atas), atau seluruh suara desktop.</p></div>
+    <div class="card"><h3>Mixer sampai 500%</h3><p>Atur desktop dan mikrofon terpisah, dengan meter level dan tombol mute.</p></div>
+    <div class="card"><h3>Jeda dan lanjutkan</h3><p>Lewati bagian yang tidak perlu. Hasilnya tetap satu berkas MP4.</p></div>
+    <div class="card"><h3>Pilihan kualitas</h3><p>720p, 1080p, atau 1440p pada 30, 60, 90, atau 120 FPS, sesuai kemampuan perangkat.</p></div>
+    <div class="card"><h3>Pembaruan otomatis</h3><p>Versi baru diambil dari GitHub Releases dan diperiksa dengan SHA-256 sebelum dipasang.</p></div>
+    <div class="card"><h3>7 bahasa</h3><p>English, Indonesia, Français, Italiano, 日本語, 中文, dan 한국어.</p></div>
+    <div class="card"><h3>Tampilan glass</h3><p>Antarmuka terang dengan transisi halus dan tombol F9 untuk mulai atau berhenti merekam.</p></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>Perkiraan ukuran video</h2>
+  <p class="sub">Per 30 detik pada resolusi 1080p, dihitung dari target bitrate.</p>
+  <div class="tablebox"><table>
+    <tr><th>Kualitas</th><th>30 FPS</th><th>60 FPS</th><th>Cocok untuk</th></tr>
+    <tr><td>Low</td><td>±4 MB</td><td>±7 MB</td><td>Dibagikan lewat chat</td></tr>
+    <tr><td><strong>Medium</strong></td><td>±8 MB</td><td>±13 MB</td><td>Tutorial dan presentasi</td></tr>
+    <tr><td>High</td><td>±16 MB</td><td>±25 MB</td><td>Game dan gerakan cepat</td></tr>
+  </table></div>
+  <p class="note">Ukuran sebenarnya bergantung pada isi layar dan encoder GPU.</p>
+</section>
+
+<section id="tanya" class="reveal">
+  <h2>Tanya jawab</h2>
+  <p class="sub">Hal yang sebaiknya diketahui sebelum memasang.</p>
+  <details><summary>Windows SmartScreen muncul saat memasang, kenapa?</summary><p>Installer belum ditandatangani secara digital. Pastikan kamu mengunduhnya dari halaman rilis resmi, lalu pilih More info dan Run anyway.</p></details>
+  <details><summary>Kenapa ada bingkai kuning di layar yang direkam?</summary><p>Itu penanda bawaan Windows 10 untuk perekaman layar. Di Windows 11 RECORZEN meminta bingkai itu dimatikan.</p></details>
+  <details><summary>Apakah bisa di Linux atau macOS?</summary><p>Bisa dibangun dari kode sumber dan memakai FFmpeg. Fokus utama saat ini Windows.</p></details>
+  <details><summary>Bagaimana kalau PC mati saat merekam?</summary><p>MP4 harus ditutup dengan tombol Stop. Rekaman yang terputus paksa tidak bisa diputar.</p></details>
+</section>
+
+<div class="cta reveal">
+  <h2>Siap merekam?</h2>
+  <p>Pasang, tambahkan sumber, tekan Start Recording.</p>
+  <a class="btn" data-unduh href="https://github.com/zaaneecodingmulu/RECORZEN/releases/latest/download/RECORZEN-Setup.exe">Unduh RECORZEN</a>
+</div>
+<footer>RECORZEN &middot; <a href="https://github.com/zaaneecodingmulu/RECORZEN">github.com/zaaneecodingmulu/RECORZEN</a></footer>
+</main>
+<script>
+const items=document.querySelectorAll('.reveal');
+if('IntersectionObserver' in window){
+  const seen=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');seen.unobserve(e.target)}}),{threshold:.08});
+  items.forEach(i=>seen.observe(i));
+}else items.forEach(i=>i.classList.add('show'));
+// Tombol unduh selalu mengarah ke rilis terbaru, jadi halaman ini tidak perlu diedit tiap rilis.
+(async()=>{
+  // Di GitHub Pages nama repo dibaca dari alamat halaman, sehingga ikut bila repo diganti.
+  const [,dariAlamat]=location.pathname.split('/');
+  const repo=location.hostname.endsWith('.github.io')&&dariAlamat
+    ?location.hostname.split('.')[0]+'/'+dariAlamat
+    :'zaaneecodingmulu/RECORZEN';
+  const halaman='https://github.com/'+repo;
+  const tombol=document.querySelectorAll('[data-unduh]');
+  tombol.forEach(t=>t.href=halaman+'/releases/latest/download/RECORZEN-Setup.exe');
+  document.querySelectorAll('a[href="https://github.com/zaaneecodingmulu/RECORZEN"]').forEach(a=>{
+    a.href=halaman;
+    if(a.textContent.startsWith('github.com/'))a.textContent='github.com/'+repo;
+  });
+  try{
+    const jawaban=await fetch('https://api.github.com/repos/'+repo+'/releases/latest');
+    if(jawaban.status===404){tombol.forEach(t=>t.href=halaman+'/releases');return}
+    if(!jawaban.ok)return;
+    const rilis=await jawaban.json();
+    const berkas=rilis.assets.find(a=>a.name==='RECORZEN-Setup.exe');
+    if(!berkas){tombol.forEach(t=>t.href=rilis.html_url);return}
+    const info=document.getElementById('versi');
+    info.textContent='Versi terbaru '+rilis.tag_name+', '+(berkas.size/1e6).toFixed(1).replace('.',',')+' MB';
+    info.hidden=false;
+  }catch{/* tanpa jaringan ke API, tautan bawaan tetap dipakai */}
+})();
+</script>
+</body>
+</html>
